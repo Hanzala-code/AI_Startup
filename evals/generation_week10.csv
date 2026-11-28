@@ -1,0 +1,39 @@
+question,valid_json,facts_ok,cited_right_source,refused_correctly,gold,gold_in_retrieved,answer
+What is the maximum value of a COD order,True,True,True,,cod_policy.pdf,True,"The maximum value of a single COD order is PKR 50,000."
+Above what order value is verification n,True,True,True,,cod_policy.pdf,True,"Verification is required for orders above PKR 15,000 before dispatch."
+How many hours does the customer have to,True,True,True,,cod_policy.pdf,True,The customer must reply YES within 24 hours.
+What happens to a Hold order if the cust,True,True,True,,cod_policy.pdf,True,"If a customer never replies, the Hold order is automatically cancelled after 72 hours."
+What is the COD service charge?,True,True,True,,cod_policy.pdf,True,The COD service charge is PKR 150 per order.
+For orders above what value is the COD s,True,True,True,,cod_policy.pdf,True,"The COD service charge is waived for orders above PKR 5,000."
+How many working days can delivery to re,True,True,True,,shipping_policy.pdf,True,Delivery to remote areas can take up to 8 working days.
+"Is shipping free on a PKR 4,000 order?",True,True,True,,shipping_policy.pdf,True,"Yes, shipping is free on orders of PKR 3,000 and above, so a PKR 4,000 order qualifies for free shipping."
+How many delivery attempts does the cour,True,True,True,,shipping_policy.pdf,True,The courier makes 3 delivery attempts.
+On which day of the week are orders not ,True,True,True,,shipping_policy.pdf,True,Orders are not dispatched on Sundays.
+Within how many hours of dispatch do I g,True,True,True,,shipping_policy.pdf,True,You receive the tracking ID within 24 hours of dispatch.
+How many days do I have to return an ite,True,True,True,,returns_refunds.pdf,True,You have 7 days to return an item after delivery.
+How many working days do refunds take af,True,True,True,,returns_refunds.pdf,True,Refunds are issued within 5 working days after the returned item has been received and inspected.
+When are shipping charges refunded on a ,True,True,True,,returns_refunds.pdf,True,"Shipping charges are not refunded, except when the item was damaged or the wrong item was sent."
+Which items cannot be returned?,True,True,True,,returns_refunds.pdf,True,"Innerwear, personal care items and products marked final sale cannot be returned."
+How many free exchanges does an order in,True,True,True,,returns_refunds.pdf,True,Each order includes one free exchange.
+Until when is cancelling an order free o,True,True,True,,order_changes.pdf,True,Cancelling an order is free of charge until it is dispatched.
+How many refused COD orders in 90 days l,True,True,True,,order_changes.pdf,True,A customer who refuses 3 COD orders within 90 days is asked to pay in advance on the next order.
+Within how many hours must I report a da,True,True,True,,order_changes.pdf,True,You must report a damaged item within 48 hours of delivery.
+Which mobile wallets can I pay with?,True,True,False,,payments_faq.pdf,True,You can pay with the mobile wallets Easypaisa or JazzCash.
+What discount do prepaid orders get?,True,True,True,,payments_faq.pdf,True,Prepaid orders receive a 5% discount on the product price.
+How long does a refund for a duplicate p,True,True,True,,payments_faq.pdf,True,A refund for a duplicate payment is processed within 7 working days.
+What are the support hours?,True,True,True,,customer_support.pdf,True,"Support is available from 10 am to 8 pm, Monday to Saturday."
+How fast does WhatsApp support send a fi,True,True,True,,customer_support.pdf,True,WhatsApp support sends a first reply within 30 minutes during support hours.
+After how many hours is an unresolved co,True,True,True,,customer_support.pdf,True,An unresolved complaint is escalated after 48 hours.
+How long is the warranty on electronics?,True,True,True,,warranty_policy.pdf,True,The warranty on electronics is 6 months from the delivery date.
+How many working days does an approved w,True,True,True,,warranty_policy.pdf,True,Approved warranty repairs are completed within 14 working days.
+Will you ever ask me for my CNIC or OTP?,True,True,True,,data_privacy.pdf,True,"No, we never ask for your CNIC or OTP."
+How quickly is my personal data deleted ,True,True,True,,data_privacy.pdf,True,Your personal data is deleted within 30 days after you request it.
+Is a new customer with no order history ,True,False,False,,risk_labels_guide.md,False,I couldn't find any mention of new customers being treated as risky in the provided documents.
+What does the Hold recommendation mean?,True,True,True,,risk_labels_guide.md,True,"A Hold recommendation means the order is paused until the customer confirms or a human agent reviews it, and it will be automatically cancelled after 72 hours if no reply is received."
+گفٹ ریپنگ کی فیس کتنی ہے؟,True,True,True,,faq_urdu.txt,True,گفٹ ریپنگ کی فیس 100 روپے فی آرڈر ہے۔
+Sale ke dauran delivery mein kitne extra,True,True,True,,faq_roman_urdu.txt,True,Sale ke dauran delivery mein 2 din ziada lag sakte hain.
+Do you offer EMI or installment plans?,True,,,True,,,I could not find any information about EMI or installment plans in the provided documents.
+Do you deliver outside Pakistan?,True,,,True,,,I could not find any information about delivery outside Pakistan in the provided documents.
+Who is the CEO of the company?,True,,,True,,,I couldn't find that information in the provided documents.
+What is the price of the blue cotton kur,True,,,True,,,I could not find the price of the blue cotton kurta in the provided documents.
+Do you have a physical shop in Karachi?,True,,,True,,,I could not find that information in the provided documents.

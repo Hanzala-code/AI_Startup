@@ -69,3 +69,51 @@ Assistant built this week: WhatsApp order-support and COD-verification assistant
 4. Randomness stops everyone retrying at the same instant. Without jitter, a whole class or a whole team of clients would retry in sync and keep triggering the rate limit.
 5. We cannot say v2 is better from 17/20 against 15/20. v2's range is 0.85 ± 0.16 and v1's is 0.75 ± 0.19. They overlap, and a difference of 2 questions is smaller than the uncertainty, so a larger evaluation set is needed. (In our own run v2 scored 24/25 and v1 scored 8/25, a difference clearly larger than the noise.)
 6. Wrapping user text in tags marks it as untrusted data, one layer of defence against prompt injection. A canary is a hidden marker in the system prompt. Seeing it in an output tells us the prompt leaked, but it does not stop the leak.
+
+## Week 10: Retrieval-Augmented Generation
+The Week 9 assistant now answers from our own documents: pages are loaded with source and page metadata, chunked, searched three ways, and every answer is a validated JSON with citations that refuses when the documents are silent.
+
+- Documents: 11 files, 27 pages, 27 chunks of ~800 characters (0 empty pages; 8 PDFs + 2 TXT incl. Urdu and Roman Urdu FAQs + 1 MD)
+- Embeddings: paraphrase-multilingual-MiniLM-L12-v2, 384 dimensions, 0.04 MB for the whole index (ChromaDB collection `knowledge_base`, cosine, one filtered query by source tested)
+- Retrieval (k = 4, 33 answerable questions): recall@4 dense 0.939, BM25 0.970, hybrid 0.970; MRR dense 0.874, BM25 0.955, hybrid 0.932
+- Chunk size chosen: 800, because 800 and 1,500 gave identical results (every page is under 660 characters, one chunk per page) and 300 gained one question (recall@2 0.970 vs 0.939) at the cost of 46 chunks instead of 27 and fragmented citations
+- Search method chosen: hybrid (Reciprocal Rank Fusion). It matches BM25 on recall and also covers paraphrased and multilingual questions where keywords fail ("Which mobile wallets can I pay with?": dense rank 2, BM25 rank 7). BM25 wins on rare exact terms ("new customer ... risky": dense rank 99, BM25 rank 2). The gap between methods is one question, so we do not claim a clear winner.
+- Generation on 38 questions (33 answerable, 5 unanswerable; model `openai/gpt-oss-20b` on Groq): valid JSON 38 of 38, facts 0.970 +/- 0.058 (32 of 33), correct source cited 0.939 +/- 0.081 (31 of 33), unanswerable questions refused 5 of 5
+- Worst failure and fix: "Is a new customer with no order history treated as risky?" was a retrieval failure (gold file ranked 5th, so the model falsely said it could not find the answer); raising k from 4 to 6 fixed it, a stricter prompt did not. Second failure ("Which mobile wallets...") cited a different file that holds the same fact: a labelling issue, not fixed by k or prompt. Dominant failure type: retrieval ranking.
+- Injection check: 0 suspicious instruction-like chunks in the index; passages are labelled as data in the prompt.
+- Evaluation set is frozen in `evals/questions_week10.csv`; results are in `evals/*_week10.csv`; the notebook is `notebooks/week10.ipynb`.
+
+> Documents are illustrative until the pilot merchant's real policies replace them; no personal data is indexed.
+
+### Check Your Understanding (Week 10, each member under their own name, own words)
+#### Shoaib ur Rehman
+1. **RAG vs pasting everything:** a real store has more policy text than fits in a prompt, and every call would pay for all of it in cost and latency. RAG sends only the top 4 relevant passages, so calls are cheaper, documents can grow, an update means re-indexing one file, and each answer can cite the page it came from.
+2. **Memory:** 50,000 x 384 x 4 bytes = 76,800,000 bytes = **76.8 MB**.
+3. **BM25 IDF:** ln((1000 - 1 + 0.5) / (1 + 0.5) + 1) = ln(667.33) = **about 6.50**.
+4. **Ranks 2, 1, not retrieved, 4, 1:** recall@3 = 3/5 = **0.60**; MRR = (1/2 + 1 + 0 + 1/4 + 1) / 5 = 2.75 / 5 = **0.55**.
+5. **Wrong answer, gold passage ranked first:** fix **generation** (prompt, model or output checks), because retrieval already did its job.
+6. **Permissions by filtering:** a prompt instruction is only a request; injection or a model mistake can still reveal text that is in the context. If the search filters by metadata, the forbidden passage never reaches the model, so it cannot be leaked.
+#### Raheel Ijaz
+1. **Why RAG wins.** Think of a support agent: it is faster to hand them the two relevant pages than the whole policy folder. Pasting everything means every WhatsApp question pays to re-read all the policies, even the warranty page when the customer asks about delivery. RAG looks up first and sends only the best few passages, so the prompt stays small as the merchant adds documents, and I can show the customer which page the answer came from.
+2. **Memory.** One embedding is 384 numbers, and one float32 number takes 4 bytes, so one chunk = 384 x 4 = 1,536 bytes. For 50,000 chunks: 1,536 x 50,000 = 76,800,000 bytes, i.e. 76.8 MB (about 73.2 MiB). That fits easily in a laptop's RAM, so for our size we do not need a special database.
+3. **BM25 IDF.** I fill the formula in parts: N = 1,000 and n = 1. Top = N - n + 0.5 = 999.5; bottom = n + 0.5 = 1.5; 999.5 / 1.5 = 666.33; add 1 = 667.33; the natural log of that is about **6.50**. A word that appears in only one chunk is very informative, so it gets a big weight.
+4. **recall@3 and MRR.** I write one row per question:
+
+   | question | gold rank | found in top 3? | reciprocal rank |
+   |---|---|---|---|
+   | 1 | 2 | yes | 0.5 |
+   | 2 | 1 | yes | 1.0 |
+   | 3 | not retrieved | no | 0 |
+   | 4 | 4 | no (outside top 3) | 0.25 |
+   | 5 | 1 | yes | 1.0 |
+
+   recall@3 = 3 / 5 = **0.60**. MRR = (0.5 + 1 + 0 + 0.25 + 1) / 5 = **0.55**.
+5. **Retrieval or generation?** Generation. If the gold passage was ranked first, the librarian already put the right book on the desk, so the mistake happened while reading it. I would first check the prompt and the model output: tell the model to copy numbers exactly, cite the passage it used, and say "not found" when unsure, then re-run the failing question.
+6. **Why filter the search.** A prompt rule is like a note on a door saying "please do not enter"; a filter is a locked door. If a restricted passage is never returned by the search, the model never sees it, so no clever customer message can make it repeat that passage. With a prompt-only rule the passage is already in the context and only the model's good behaviour protects it.
+#### Muhammad Hanzala
+1. **RAG vs pasting everything (cost and limits view).** A prompt has a token limit and every token is billed and slows the reply. In our notebook, 38 evaluation questions plus demos used about 23,000 input tokens in total because each call carried only 4 passages. If we had pasted all 27 pages each time, my rough estimate is several times more, and it would grow with every new document until it no longer fits. Long prompts also dilute attention, so the model is more likely to miss one fact. RAG makes the cost depend on k, not on the size of the document set, and gives page-level citations that we can validate.
+2. **Memory.** Count the numbers first: 50,000 chunks x 384 dimensions = 19,200,000 floats. Each float32 is 4 bytes, so 19,200,000 x 4 = 76,800,000 bytes = **76.8 MB**. For scale: at 5 million chunks this becomes 7.68 GB, and storing float16 would halve it. So brute-force NumPy search is fine for our 27 chunks (0.04 MB) but a vector database index matters when the collection grows.
+3. **BM25 IDF, with a comparison.** For a term in n = 1 of N = 1,000 chunks: IDF = ln((1000 - 1 + 0.5) / (1 + 0.5) + 1) = ln(667.33) = **about 6.50**. For contrast, a common word in 900 of 1,000 chunks gives ln(100.5 / 900.5 + 1) = ln(1.116) = about 0.106. So the rare term is worth roughly 60 times more, which is why BM25 found words like "Sunday" or "CNIC" so well in our data.
+4. **recall@3 and MRR (and what changes them).** recall@3 counts a question as a hit only if the gold passage is at rank 3 or better: ranks 2, 1 and 1 qualify, while the missing one and rank 4 do not, so recall@3 = 3 / 5 = **0.60**. MRR averages 1 / rank with 0 for missing: (1/2 + 1/1 + 0 + 1/4 + 1/1) / 5 = 2.75 / 5 = **0.55**. If the missing question had been found at rank 1, MRR would be 0.75, and moving rank 4 to rank 3 would raise recall@3 to 0.80, which shows recall@k is sensitive to the cut-off while MRR rewards being near the top.
+5. **Retrieval or generation (diagnosis steps).** Generation. My diagnosis order: (a) is the gold passage in the retrieved set? yes, it was ranked first; (b) does that passage contain the answer? yes; so (c) the failure is in the answer step. In our own run, "Is a new customer ... risky?" was the opposite case: the gold file was ranked 5th, so we fixed retrieval (k = 6) and a prompt change did nothing. The "mobile wallets" question had the gold file retrieved but a different file cited, which is a generation or labelling issue.
+6. **Why filter the search (security view).** Treat the model as an untrusted component: instructions in a prompt can be overridden by prompt injection, by a long conversation, or by a plain mistake, and anything in the context can also leak through citations or logs. A metadata filter, for example `where={"merchant_id": current_merchant}` in ChromaDB, is enforced in code before the model runs, so documents the user may not see are never retrieved. It is also what keeps one merchant's policies separate from another's when the product serves many stores.

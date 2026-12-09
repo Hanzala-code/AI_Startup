@@ -1,0 +1,25 @@
+task,run,success
+What is the maximum value of a COD ord,1,True
+What is the maximum value of a COD ord,2,True
+What is the maximum value of a COD ord,3,True
+Above what order value is verification,1,True
+Above what order value is verification,2,True
+Above what order value is verification,3,True
+"What is the status of order ORD-1002, ",1,True
+"What is the status of order ORD-1002, ",2,True
+"What is the status of order ORD-1002, ",3,True
+"Does a PKR 3,000 COD order have a serv",1,True
+"Does a PKR 3,000 COD order have a serv",2,True
+"Does a PKR 3,000 COD order have a serv",3,True
+Please send a WhatsApp verification me,1,True
+Please send a WhatsApp verification me,2,True
+Please send a WhatsApp verification me,3,True
+What happens if a customer never repli,1,True
+What happens if a customer never repli,2,True
+What happens if a customer never repli,3,True
+Do you offer EMI or installment plans?,1,True
+Do you offer EMI or installment plans?,2,True
+Do you offer EMI or installment plans?,3,True
+What is the status of order ORD-9999?,1,True
+What is the status of order ORD-9999?,2,True
+What is the status of order ORD-9999?,3,True

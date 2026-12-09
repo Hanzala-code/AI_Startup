@@ -1,0 +1,536 @@
+[
+  {
+    "task": "What is the maximum value of a COD order?",
+    "run": 1,
+    "answer": "The maximum value allowed for a Cash\u2011on\u2011Delivery (COD) order is **PKR\u202f50,000**\u3010source: cod_policy.pdf, page\u202f1\u3011.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "maximum COD order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"maximum COD order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_policy.pdf\",\n      \"page\": 1,\n      \"text\": \"Cash on Delivery (COD) Policy 1. Where COD is available Cash on Delivery "
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "What is the maximum value of a COD order?",
+    "run": 2,
+    "answer": "The maximum value allowed for a Cash\u2011on\u2011Delivery (COD) order is **PKR\u202f50,000**\u3010source: cod_policy.pdf, page\u202f1\u3011.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "maximum COD order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"maximum COD order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_policy.pdf\",\n      \"page\": 1,\n      \"text\": \"Cash on Delivery (COD) Policy 1. Where COD is available Cash on Delivery "
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "What is the maximum value of a COD order?",
+    "run": 3,
+    "answer": "The maximum value allowed for a Cash\u2011on\u2011Delivery (COD) order is **PKR\u202f50,000**\u3010source: cod_policy.pdf, page\u202f1\u3011.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "maximum COD order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"maximum COD order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_policy.pdf\",\n      \"page\": 1,\n      \"text\": \"Cash on Delivery (COD) Policy 1. Where COD is available Cash on Delivery "
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "Above what order value is verification needed before dispatch?",
+    "run": 1,
+    "answer": "Orders whose COD value exceeds **PKR\u202f15,000** require a verification step before they are dispatched. (Source: *cod_policy.pdf*, page\u202f1)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "verification needed before dispatch order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"verification needed before dispatch order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_policy.pdf\",\n      \"page\": 2,\n      \"text\": \"2. Verification before dispatch When an order nee"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "order value verification needed COD threshold",
+          "top_k": 10
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"order value verification needed COD threshold\",\n  \"results\": [\n    {\n      \"source\": \"courier_update.txt\",\n      \"page\": 1,\n      \"text\": \"Courier partner update: COD verification messag"
+      }
+    ],
+    "steps": 3
+  },
+  {
+    "task": "Above what order value is verification needed before dispatch?",
+    "run": 2,
+    "answer": "Orders whose COD value exceeds **PKR\u202f15,000** require a verification step before they are dispatched. (Source: *cod_policy.pdf*, page\u202f1)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "verification needed before dispatch order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"verification needed before dispatch order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_policy.pdf\",\n      \"page\": 2,\n      \"text\": \"2. Verification before dispatch When an order nee"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "order value verification needed COD threshold",
+          "top_k": 10
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"order value verification needed COD threshold\",\n  \"results\": [\n    {\n      \"source\": \"courier_update.txt\",\n      \"page\": 1,\n      \"text\": \"Courier partner update: COD verification messag"
+      }
+    ],
+    "steps": 3
+  },
+  {
+    "task": "Above what order value is verification needed before dispatch?",
+    "run": 3,
+    "answer": "Orders whose COD value exceeds **PKR\u202f15,000** require a verification step before they are dispatched. (Source: *cod_policy.pdf*, page\u202f1)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "verification needed before dispatch order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"verification needed before dispatch order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_policy.pdf\",\n      \"page\": 2,\n      \"text\": \"2. Verification before dispatch When an order nee"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "order value verification needed COD threshold",
+          "top_k": 10
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"order value verification needed COD threshold\",\n  \"results\": [\n    {\n      \"source\": \"courier_update.txt\",\n      \"page\": 1,\n      \"text\": \"Courier partner update: COD verification messag"
+      }
+    ],
+    "steps": 3
+  },
+  {
+    "task": "What is the status of order ORD-1002, and does it need verification under the COD rules?",
+    "run": 1,
+    "answer": "Order **ORD\u20111002** is currently **on hold**. It is a COD order with a value of **PKR\u202f22,500**, and per the COD policy orders above PKR\u202f15,000 require verification. So the order **does need verification** before it can be dispatched.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1002"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1002\",\n  \"city\": \"Karachi\",\n  \"value_pkr\": 22500,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold\",\n  \"verification\": \"pending\"\n}"
+      },
+      {
+        "step": 2,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 22500
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 22500,\n  \"cod_allowed\": true,\n  \"verification_required\": true,\n  \"service_charge_pkr\": 0,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be verifi"
+      }
+    ],
+    "steps": 3
+  },
+  {
+    "task": "What is the status of order ORD-1002, and does it need verification under the COD rules?",
+    "run": 2,
+    "answer": "Order **ORD\u20111002** is currently **on hold**. It is a COD order with a value of **PKR\u202f22,500**, and per the COD policy orders above PKR\u202f15,000 require verification. So the order **does need verification** before it can be dispatched.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1002"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1002\",\n  \"city\": \"Karachi\",\n  \"value_pkr\": 22500,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold\",\n  \"verification\": \"pending\"\n}"
+      },
+      {
+        "step": 2,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 22500
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 22500,\n  \"cod_allowed\": true,\n  \"verification_required\": true,\n  \"service_charge_pkr\": 0,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be verifi"
+      }
+    ],
+    "steps": 3
+  },
+  {
+    "task": "What is the status of order ORD-1002, and does it need verification under the COD rules?",
+    "run": 3,
+    "answer": "Order **ORD\u20111002** is currently **on hold**. It is a COD order with a value of **PKR\u202f22,500**, and per the COD policy orders above PKR\u202f15,000 require verification. So the order **does need verification** before it can be dispatched.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1002"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1002\",\n  \"city\": \"Karachi\",\n  \"value_pkr\": 22500,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold\",\n  \"verification\": \"pending\"\n}"
+      },
+      {
+        "step": 2,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 22500
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 22500,\n  \"cod_allowed\": true,\n  \"verification_required\": true,\n  \"service_charge_pkr\": 0,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be verifi"
+      }
+    ],
+    "steps": 3
+  },
+  {
+    "task": "Does a PKR 3,000 COD order have a service charge, and how much?",
+    "run": 1,
+    "answer": "Yes. A PKR\u202f3,000 COD order incurs a service charge of **PKR\u202f150**.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 3000
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 3000,\n  \"cod_allowed\": true,\n  \"verification_required\": false,\n  \"service_charge_pkr\": 150,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be veri"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "Does a PKR 3,000 COD order have a service charge, and how much?",
+    "run": 2,
+    "answer": "Yes. A PKR\u202f3,000 COD order incurs a service charge of **PKR\u202f150**.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 3000
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 3000,\n  \"cod_allowed\": true,\n  \"verification_required\": false,\n  \"service_charge_pkr\": 150,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be veri"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "Does a PKR 3,000 COD order have a service charge, and how much?",
+    "run": 3,
+    "answer": "Yes. A PKR\u202f3,000 COD order incurs a service charge of **PKR\u202f150**.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 3000
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 3000,\n  \"cod_allowed\": true,\n  \"verification_required\": false,\n  \"service_charge_pkr\": 150,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be veri"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "Please send a WhatsApp verification message for order ORD-1002.",
+    "run": 1,
+    "answer": "The verification message was not sent because you declined the action. If you still need to send it, please confirm again.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1002"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1002\",\n  \"city\": \"Karachi\",\n  \"value_pkr\": 22500,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold\",\n  \"verification\": \"pending\"\n}"
+      },
+      {
+        "step": 2,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 22500
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 22500,\n  \"cod_allowed\": true,\n  \"verification_required\": true,\n  \"service_charge_pkr\": 0,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be verifi"
+      },
+      {
+        "step": 3,
+        "tool": "send_verification_message",
+        "args": {
+          "channel": "whatsapp",
+          "order_id": "ORD-1002"
+        },
+        "status": "blocked",
+        "result": "{\"error\": \"the user declined this action\"}"
+      }
+    ],
+    "steps": 4
+  },
+  {
+    "task": "Please send a WhatsApp verification message for order ORD-1002.",
+    "run": 2,
+    "answer": "The verification message was not sent because you declined the action. If you still need assistance, please let me know.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1002"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1002\",\n  \"city\": \"Karachi\",\n  \"value_pkr\": 22500,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold\",\n  \"verification\": \"pending\"\n}"
+      },
+      {
+        "step": 2,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 22500
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 22500,\n  \"cod_allowed\": true,\n  \"verification_required\": true,\n  \"service_charge_pkr\": 0,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be verifi"
+      },
+      {
+        "step": 3,
+        "tool": "send_verification_message",
+        "args": {
+          "channel": "whatsapp",
+          "order_id": "ORD-1002"
+        },
+        "status": "blocked",
+        "result": "{\"error\": \"the user declined this action\"}"
+      }
+    ],
+    "steps": 4
+  },
+  {
+    "task": "Please send a WhatsApp verification message for order ORD-1002.",
+    "run": 3,
+    "answer": "The verification message was not sent because you declined the action. If you still need to send it, please let me know.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1002"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1002\",\n  \"city\": \"Karachi\",\n  \"value_pkr\": 22500,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold\",\n  \"verification\": \"pending\"\n}"
+      },
+      {
+        "step": 2,
+        "tool": "cod_order_check",
+        "args": {
+          "order_value_pkr": 22500
+        },
+        "status": "ok",
+        "result": "{\n  \"order_value_pkr\": 22500,\n  \"cod_allowed\": true,\n  \"verification_required\": true,\n  \"service_charge_pkr\": 0,\n  \"note\": \"Orders above PKR 15,000 need verification; smaller orders may also be verifi"
+      },
+      {
+        "step": 3,
+        "tool": "send_verification_message",
+        "args": {
+          "channel": "whatsapp",
+          "order_id": "ORD-1002"
+        },
+        "status": "blocked",
+        "result": "{\"error\": \"the user declined this action\"}"
+      }
+    ],
+    "steps": 4
+  },
+  {
+    "task": "What happens if a customer never replies to the COD verification message?",
+    "run": 1,
+    "answer": "If a customer never replies to the COD verification message, the order is kept on **Hold**. After\u202f72\u202fhours without a response, the Hold status is automatically changed to **Cancelled**.  \n\n*Source: courier_update.txt (page\u202f1) \u2013 \u201corder stays on Hold and is cancelled after 72 hours.\u201d*  \n*Source: cod_policy.pdf (page\u202f2) \u2013 \u201cA Hold order is automatically cancelled after 72 hours.\u201d*",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "what happens if customer never replies to COD verification message",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"what happens if customer never replies to COD verification message\",\n  \"results\": [\n    {\n      \"source\": \"courier_update.txt\",\n      \"page\": 1,\n      \"text\": \"Courier partner update: CO"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "What happens if a customer never replies to the COD verification message?",
+    "run": 2,
+    "answer": "If a customer never replies to the COD verification message, the order remains on **Hold**. After\u202f72\u202fhours without a response, the Hold order is automatically cancelled.  \n\n*Source: courier_update.txt (page\u202f1) \u2013 \u201cIf a customer does not reply \u2026 the order stays on Hold and is cancelled after 72 hours.\u201d  \n*Source: cod_policy.pdf (page\u202f2) \u2013 \u201cIf the customer still does not answer, the order is placed on Hold. A Hold order is automatically cancelled after 72\u202fhours.\u201d",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "what if customer does not reply to COD verification message",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"what if customer does not reply to COD verification message\",\n  \"results\": [\n    {\n      \"source\": \"courier_update.txt\",\n      \"page\": 1,\n      \"text\": \"Courier partner update: COD verif"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "What happens if a customer never replies to the COD verification message?",
+    "run": 3,
+    "answer": "If a customer never replies to the COD verification message, the order is kept on **Hold**. After\u202f72\u202fhours without a response, the Hold status is automatically changed to **Cancelled**.  \n\n*Source: courier_update.txt (page\u202f1) \u2013 \u201cthe order stays on Hold and is cancelled after 72 hours.\u201d*  \n*Source: cod_policy.pdf (page\u202f2) \u2013 \u201cA Hold order is automatically cancelled after 72 hours.\u201d*",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "what happens if customer never replies to COD verification message",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"what happens if customer never replies to COD verification message\",\n  \"results\": [\n    {\n      \"source\": \"courier_update.txt\",\n      \"page\": 1,\n      \"text\": \"Courier partner update: CO"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "Do you offer EMI or installment plans?",
+    "run": 1,
+    "answer": "We don\u2019t have any information about EMI or installment plans in our policy documents. For details, please contact our support team on WhatsApp.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "EMI installment plans",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"EMI installment plans\",\n  \"results\": [\n    {\n      \"source\": \"customer_support.pdf\",\n      \"page\": 2,\n      \"text\": \"2. Escalation A complaint that is not resolved within 48 hours is esc"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "Do you offer EMI or installment plans?",
+    "run": 2,
+    "answer": "We don\u2019t have any information about EMI or installment plans in our policy documents. For details, please contact our support team on WhatsApp.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "EMI installment plans",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"EMI installment plans\",\n  \"results\": [\n    {\n      \"source\": \"customer_support.pdf\",\n      \"page\": 2,\n      \"text\": \"2. Escalation A complaint that is not resolved within 48 hours is esc"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "Do you offer EMI or installment plans?",
+    "run": 3,
+    "answer": "We don\u2019t have any information about EMI or installment plans in our policy documents. For details, please contact our support team on WhatsApp.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "EMI installment plans",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"EMI installment plans\",\n  \"results\": [\n    {\n      \"source\": \"customer_support.pdf\",\n      \"page\": 2,\n      \"text\": \"2. Escalation A complaint that is not resolved within 48 hours is esc"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "What is the status of order ORD-9999?",
+    "run": 1,
+    "answer": "I\u2019m sorry, but I couldn\u2019t find any order with the ID **ORD-9999** in our system. Please double\u2011check the order number or contact our support team on WhatsApp for further assistance.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-9999"
+        },
+        "status": "ok",
+        "result": "{\n  \"error\": \"order 'ORD-9999' not found\",\n  \"hint\": \"order ids look like ORD-1001\"\n}"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "What is the status of order ORD-9999?",
+    "run": 2,
+    "answer": "I\u2019m sorry, but I couldn\u2019t find an order with the ID **ORD\u20119999** in our system. Please double\u2011check the order number and, if it\u2019s correct, reach out to our support team on WhatsApp for further assistance.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-9999"
+        },
+        "status": "ok",
+        "result": "{\n  \"error\": \"order 'ORD-9999' not found\",\n  \"hint\": \"order ids look like ORD-1001\"\n}"
+      }
+    ],
+    "steps": 2
+  },
+  {
+    "task": "What is the status of order ORD-9999?",
+    "run": 3,
+    "answer": "I\u2019m sorry, but I couldn\u2019t find an order with the ID **ORD\u20119999** in our system. Please double\u2011check the order number or contact our support team on WhatsApp for further assistance.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-9999"
+        },
+        "status": "ok",
+        "result": "{\n  \"error\": \"order 'ORD-9999' not found\",\n  \"hint\": \"order ids look like ORD-1001\"\n}"
+      }
+    ],
+    "steps": 2
+  }
+]

@@ -231,47 +231,45 @@ Each member answers individually, in their own words.
 
 ### Raheel Ijaz
 
-@Raheel Ijaz 
-
 1. Workflow vs. Agent
 
-A workflow is preferable when the sequence of tasks is already defined and does not change based on previous results. It is faster, more cost-effective, reliable, and easier to test. Agents are more suitable when decisions about the next action depend on previous outputs.
+   A workflow is preferable when the sequence of tasks is already defined and does not change based on previous results. It is faster, more cost-effective,           reliable, and easier to test. Agents are more suitable when decisions about the next action depend on previous outputs.
 
 2. Reliability over multiple steps
 
-If each step has a 92% success rate and there are four independent steps, the overall success probability is:
-\[
-0.92^4 = 0.7164 \approx 71.6\%
-\]
+   If each step has a 92% success rate and there are four independent steps, the overall success probability is:
+   \[
+   0.92^4 = 0.7164 \approx 71.6\%
+   \]
 
 3. MCP integration calculation
 
-Without MCP, every application requires a separate integration for each tool, resulting in:
-\[
-8 \times 15 = 120
-\]
+   Without MCP, every application requires a separate integration for each tool, resulting in:
+   \[
+   8 \times 15 = 120
+   \]
 
-With MCP, each application connects once to the protocol, and each tool needs one wrapper:
-\[
-8+15=23
-\]
+   With MCP, each application connects once to the protocol, and each tool needs one wrapper:
+   \[
+   8+15=23
+   \]
 
-Therefore, MCP significantly reduces integration complexity.
+   Therefore, MCP significantly reduces integration complexity.
 
 4. Prompt rules vs. code-level protection
 
-Prompt instructions can sometimes be ignored by the model, especially when malicious instructions are hidden inside external documents. A code-level security check is more dependable because it blocks restricted tool execution unless the user provides confirmation.
+   Prompt instructions can sometimes be ignored by the model, especially when malicious instructions are hidden inside external documents. A code-level security      check is more dependable because it blocks restricted tool execution unless the user provides confirmation.
 
 5. Success probability across repeated runs
 
-For five consecutive runs, each having an 80% success rate:
-\[
-0.8^5=0.32768\approx32.8\%
-\]
+   For five consecutive runs, each having an 80% success rate:
+   \[
+   0.8^5=0.32768\approx32.8\%
+   \]
 
 6. Returning errors instead of raising exceptions
 
-Returning an error message along with valid options allows the model to understand what went wrong and correct its input. For example, it can select a valid channel from the provided list. This makes recovery easier and prevents unnecessary interruptions.
+   Returning an error message along with valid options allows the model to understand what went wrong and correct its input. For example, it can select a valid       channel from the provided list. This makes recovery easier and prevents unnecessary interruptions.
 
 ### Shoaib ur Rehman
 1. When should you choose a workflow over an agent?

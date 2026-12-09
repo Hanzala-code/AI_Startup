@@ -188,14 +188,22 @@ The confirmation gate blocked 3 actions during the evaluation, all from the legi
 
 ## MVP plan for Week 12
 
-- **Interface:** a Streamlit page where support staff type a customer question. Answers show their source file, and `send_verification_message` appears as a confirmation button ("Send WhatsApp verification to ORD-xxxx?").
-- **Demo script (three requests):**
-  1. Retrieval: "What is the maximum value of a COD order?"
-  2. Lookup and check: "What is the status of order ORD-1002, and does it need verification under the COD rules?"
-  3. Confirmed action: "Send a WhatsApp verification message for order ORD-1002." (click the confirm button)
-- **Users:** five real users booked for Week 12: `[names / roles / date]`.
-- **Three questions for each user:** `[1] ...  [2] ...  [3] ...`
-
+Interface: a Streamlit page where support staff type a customer question. Each answer shows its source file. send_verification_message appears as a confirmation button ("Send WhatsApp verification to ORD-xxxx?"), so nothing is sent until someone clicks it. A declined or unclicked action is shown as "not sent".
+Demo script (three requests):
+Retrieval: "What is the maximum value of a COD order?"
+Lookup and check: "What is the status of order ORD-1002, and does it need verification under the COD rules?"
+Confirmed action: "Send a WhatsApp verification message for order ORD-1002." (click the confirm button)
+Users: five real users booked for Week 12 (name each one and fill in the date):
+#	Who	Why they fit	Name	Slot
+1	Owner of a small Shopify or Instagram store	Decides whether COD fraud costs them money	[name]	[date/time]
+2	Brand owner with higher order volume	Cares about revenue protection	[name]	[date/time]
+3	Customer-support agent at an online store	Will use the chat page daily	[name]	[date/time]
+4	Order-confirmation or dispatch staff	Does manual COD calls today	[name]	[date/time]
+5	Courier or logistics coordinator	Sees returned-parcel losses first-hand	[name]	[date/time]
+Three questions for each user (the same three, so answers can be compared):
+"Walk me through how you verify a COD order today. How long does it take, and what goes wrong?"
+"Try the three demo requests yourself. Which answer would you trust, and which would you double-check?"
+"Would you click the confirm button before the message is sent, or do you want it to send automatically? What would make you stop using the tool?"
 ## Check Your Understanding
 
 Each member answers individually, in their own words.

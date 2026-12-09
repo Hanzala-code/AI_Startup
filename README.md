@@ -234,5 +234,41 @@ Each member answers individually, in their own words.
 `[Member 2 writes their own answers here]`
 
 ### Shoaib ur Rehman
+1. When should you choose a workflow over an agent?
 
-`[Member 3 writes their own answers here]`
+Use a workflow when the operations follow a predetermined sequence and require no dynamic decisions. Workflows consume fewer resources, execute more quickly, and provide consistent results. Agents are useful when the execution path must adapt to information received from previous operations.
+
+2. Calculating combined step reliability
+
+With a 92% probability of success for each of four independent steps, the probability that all steps succeed is:
+\[
+P=(0.92)^4=0.7164
+\]
+
+Thus, the total reliability is approximately 71.6%.
+
+3. How does MCP reduce integration effort?
+
+For eight applications and fifteen tools, separate integrations would require 120 connections. MCP simplifies this by requiring each application to support the protocol once and each tool to have one compatible wrapper.
+\[
+120 \rightarrow 8+15=23
+\]
+
+This makes integration more scalable and manageable.
+
+4. Why is code-level enforcement stronger than prompt instructions?
+
+A prompt-based restriction depends on the model correctly following instructions, which can be affected by conflicting or malicious content. In contrast, code-level enforcement operates independently of the model and prevents sensitive operations from running without explicit user approval.
+
+5. Probability of five successful runs
+
+If an individual run succeeds 80% of the time, the likelihood of five consecutive successful runs is:
+\[
+P=(0.80)^5=0.32768
+\]
+
+Therefore, the probability is approximately 32.8%.
+
+6. Why return an error with valid choices?
+
+Providing structured feedback helps the model identify invalid input and attempt a correction. Including valid choices gives the model clear alternatives instead of leaving it uncertain. This improves error recovery and helps the process continue without unnecessary failures.

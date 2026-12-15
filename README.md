@@ -397,3 +397,12 @@ Cost and latency: [tokens per question], p50 [x] s, p95 [x] s, thumbs-up [x]% of
   1. Write each interview note in the brand's notes file with its unit confirmed - Muhammad Hanzala -  13 Dec 2026
   2. Ask every owner for permission to name the brand and to quote, and record it in the session map - Raheel Ijaz - 13 Dec 2026
   3. Keep one frozen commit ID on every session sheet and make no code changes between sessions - Shoaib ur Rehman - 13 Dec 2026
+  4. ## Check Your Understanding
+
+### Shoaib ur Rehman
+1. With L = 0.31, three users find 1 - (1 - 0.31)^3 = 1 - 0.69^3 = 1 - 0.3285 = 0.6715, so about **67%** of the usability problems.
+2. For answers 5,1,5,1,5,1,5,1,5,1: the odd items give (5 - 1) x 5 = 20 and the even items give (5 - 1) x 5 = 20. SUS = (20 + 20) x 2.5 = **100**.
+3. For 3 of 5: z = 1.96, so z² = 3.8416. Adjusted p = (3 + 1.9208) / (5 + 3.8416) = 0.5566. Half-width = 1.96 x sqrt(0.5566 x 0.4434 / 8.8416) = 0.3275. The 95% interval is about **23% to 88%**.
+4. "Would you use this app?" asks about an imagined future, and people answer politely. It is better to ask what they did last time. When we asked owners about the last order they doubted, we learned how they check orders today and how long a call takes (one owner said 20 to 30 minutes).
+5. Fix the severity-4 issue first. A crash, data loss or a wrong action is a blocker whatever the number of users. Severity x users would rank it lower (4 against 10), so the blocker rule overrides it.
+6. A web page cannot stop and wait for `input()` the way a terminal can. The agent returns a `pending_action`, the page shows Confirm and Cancel, and only a click on Confirm runs the action. That keeps the human confirmation from Week 11.

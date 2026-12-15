@@ -204,11 +204,11 @@ The confirmation gate blocked 3 actions during the evaluation, all from the legi
 ### Users (five booked for Week 12)
 | # | Role | Name | Slot |
 |---|------|------|------|
-| 1 | Owner of a small Shopify or Instagram store | [name] | [date/time] |
-| 2 | Brand owner with higher order volume | [name] | [date/time] |
-| 3 | Customer-support agent at an online store | [name] | [date/time] |
-| 4 | Order-confirmation or dispatch staff | [name] | [date/time] |
-| 5 | Courier or logistics coordinator | [name] | [date/time] |
+| 1 | Owner of a small Shopify or Instagram store | [Rehomics ] | [13 December 2026] |
+| 2 | Brand owner with higher order volume | [Corvell] | [13 December] |
+| 3 | Customer-support agent at an online store | [The Wizward Box] | [13 December] |
+| 4 | Owner of a Toys brand | [Khilona Mall ] | [13 December] |
+| 5 | Owner of a Cosmatics Brand | [Vanthra | [date/time] |
 
 ### Questions for each user
 1. Walk me through how you verify a COD order today. How long does it take, and what goes wrong?

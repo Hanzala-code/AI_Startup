@@ -8,6 +8,7 @@ import csv
 import os
 import re
 import time
+import traceback
 from datetime import datetime
 
 import streamlit as st
@@ -93,6 +94,7 @@ if question and question.strip():
         with st.spinner('Checking the documents...'):
             out = answer(question, st.session_state.messages)
     except Exception as e:  # never show a stack trace
+        traceback.print_exc()  # full details go to the terminal, not to the user
         out = {'answer': 'Sorry, the assistant is unavailable right now. '
                          'Please try again in a minute.',
                'sources': [], 'pending_action': None}

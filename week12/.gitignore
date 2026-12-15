@@ -1,0 +1,17 @@
+# secrets and environments
+.streamlit/secrets.toml
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# private: brand names, owners' figures, session notes (keep local, do not push)
+session_notes/
+sessions_plan.md
+sessions/session_map.csv
+sessions/brand_profile.csv
+WRAP_UP_STATUS.md
+team_workplan.md
+
+# raw session data may contain private details: review before committing
+feedback_log.csv

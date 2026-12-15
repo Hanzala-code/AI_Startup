@@ -208,7 +208,7 @@ The confirmation gate blocked 3 actions during the evaluation, all from the legi
 | 2 | Brand owner with higher order volume | [Corvell] | [13 December] |
 | 3 | Customer-support agent at an online store | [The Wizward Box] | [13 December] |
 | 4 | Owner of a Toys brand | [Khilona Mall ] | [13 December] |
-| 5 | Owner of a Cosmatics Brand | [Vanthra | [date/time] |
+| 5 | Owner of a Cosmatics Brand | [Vanthra | [13 December] |
 
 ### Questions for each user
 1. Walk me through how you verify a COD order today. How long does it take, and what goes wrong?

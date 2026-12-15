@@ -406,3 +406,11 @@ Cost and latency: [tokens per question], p50 [x] s, p95 [x] s, thumbs-up [x]% of
 4. "Would you use this app?" asks about an imagined future, and people answer politely. It is better to ask what they did last time. When we asked owners about the last order they doubted, we learned how they check orders today and how long a call takes (one owner said 20 to 30 minutes).
 5. Fix the severity-4 issue first. A crash, data loss or a wrong action is a blocker whatever the number of users. Severity x users would rank it lower (4 against 10), so the blocker rule overrides it.
 6. A web page cannot stop and wait for `input()` the way a terminal can. The agent returns a `pending_action`, the page shows Confirm and Cancel, and only a click on Confirm runs the action. That keeps the human confirmation from Week 11.
+
+### Raheel Ijaz
+1. The share of problems found is 1 - (1 - L)^n. With L = 0.31 and n = 3 that is 1 - 0.69^3 = 1 - 0.3285 = 0.6715, about **67%**.
+2. The tester agrees with every positive statement (5) and disagrees with every negative one (1). Each of the 10 items scores 4 points, so the total is       40, and 40 x 2.5 = **100**.
+3. Using the adjusted Wald method with 3 successes out of 5: adjusted p = (3 + 3.8416/2) / (5 + 3.8416) = 0.5566, and the margin is 1.96 x sqrt(p(1 - p) /    8.8416) = 0.3275. The interval is **23% to 88%**, which is wide because there are only 5 users.
+4. The question invites a polite "yes" and tells you nothing about behaviour. Asking "when did you last doubt a COD order, and what did you do?" gives        real facts about time, cost and mistakes.
+5. The severity-4 issue comes first. In our app, a message sent without confirmation would be severity 4. Rare but serious problems are blockers, and the     plain severity x users score can rank them too low.
+6. Streamlit reruns the script on each interaction, and a web page has no terminal to ask in. So the agent returns the action it wants, the user decides      in the browser, and `execute_action` runs only after Confirm. The decision cannot be made by text the model produces.

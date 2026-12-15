@@ -414,3 +414,11 @@ Cost and latency: [tokens per question], p50 [x] s, p95 [x] s, thumbs-up [x]% of
 4. The question invites a polite "yes" and tells you nothing about behaviour. Asking "when did you last doubt a COD order, and what did you do?" gives        real facts about time, cost and mistakes.
 5. The severity-4 issue comes first. In our app, a message sent without confirmation would be severity 4. Rare but serious problems are blockers, and the     plain severity x users score can rank them too low.
 6. Streamlit reruns the script on each interaction, and a web page has no terminal to ask in. So the agent returns the action it wants, the user decides      in the browser, and `execute_action` runs only after Confirm. The decision cannot be made by text the model produces.
+
+### Muhammad Hanzala
+1. Three users find 1 - 0.69^3 = 0.6715 of the problems, about **67%**, using L = 0.31.
+2. Odd questions score (answer - 1) and even questions score (5 - answer). Both give 4 for every item here, so 20 + 20 = 40, and 40 x 2.5 gives a SUS of **100**.
+3. Adjusted p = 4.9208 / 8.8416 = 0.5566. The margin is 1.96 x 0.1671 = 0.3275, so the interval runs from 0.229 to 0.884: **23% to 88%**. We should report "3 of 5 users (23% to 88%)" and not "60%".
+4. People tend to say yes to be nice, and a hypothetical gives no evidence. Questions about the past, such as the last doubtful order and what it cost, are more reliable.
+5. The severity-4 issue first, because a blocker such as a crash or a wrong action must be fixed however few users hit it. The severity-2 issue with five users would score 10 against 4, but it is less serious.
+6. With `input()` the program waits in a terminal, which a web page cannot do. Returning a `pending_action` lets the page show Confirm and Cancel, and the action only runs after a click. This keeps the safety property we built in Week 11.

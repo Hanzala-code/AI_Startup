@@ -5,6 +5,7 @@ Deploy: push to GitHub, use Streamlit Community Cloud; put LLM_API_KEY in the
 app's Secrets (read with st.secrets), never in the code.
 """
 import csv
+import hmac
 import os
 import re
 import time
@@ -22,6 +23,40 @@ st.set_page_config(page_title='COD Order Support', layout='centered')
 st.title('COD Order Support')
 st.caption('Answers come from our store policy documents. '
            'Actions need your OK.')
+
+
+def _secret(name):
+    try:
+        return st.secrets[name]
+    except Exception:
+        return None
+
+
+# Optional access code (set APP_ACCESS_CODE in the app's Secrets) so strangers
+# cannot use up the API quota. If no code is set, the app is open.
+_access = _secret('APP_ACCESS_CODE')
+if _access and not st.session_state.get('access_ok'):
+    _code = st.text_input('Access code', type='password')
+    if _code and hmac.compare_digest(str(_code), str(_access)):
+        st.session_state.access_ok = True
+        st.rerun()
+    elif _code:
+        st.error('Wrong access code.')
+    st.stop()
+
+# Optional admin download of the session log (set ADMIN_CODE in Secrets). The log
+# file on a cloud host is wiped when the app restarts or sleeps: download it often.
+_admin = _secret('ADMIN_CODE')
+if _admin:
+    with st.sidebar:
+        _pw = st.text_input('Admin code', type='password', key='admin_pw')
+        if _pw and hmac.compare_digest(str(_pw), str(_admin)):
+            if os.path.exists('feedback_log.csv'):
+                with open('feedback_log.csv', 'rb') as _f:
+                    st.download_button('Download feedback_log.csv', _f.read(),
+                                       file_name='feedback_log.csv', mime='text/csv')
+            else:
+                st.caption('No log yet.')
 
 if 'messages' not in st.session_state:
     st.session_state.messages = []   # [{'role', 'content', 'sources'}]

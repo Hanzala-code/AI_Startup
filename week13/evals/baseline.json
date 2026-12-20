@@ -1,0 +1,11 @@
+{
+  "n": 23,
+  "accuracy": 1.0,
+  "answerable_accuracy": 1.0,
+  "refusal_accuracy": 1.0,
+  "latency_p95_s": 9.511,
+  "tokens_in_mean": 2234.1,
+  "tokens_out_mean": 181.5,
+  "errors": 0,
+  "commit": "74d5858"
+}

@@ -1,0 +1,6 @@
+# Runtime: what the container needs. Exact versions = reproducible builds.
+streamlit==1.64.0
+openai==3.19.2
+mcp==2.2.0
+numpy==2.4.4
+pypdf==7.4.1

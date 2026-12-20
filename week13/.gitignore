@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+*.db
+mlruns/
+feedback_log.csv
+.venv/
+venv/
+logs/
+evals/metrics*.json
+evals/metrics*_rows.csv
+# local-only files (never push these)
+check_your_understanding.md
+LinkedIn_post.md

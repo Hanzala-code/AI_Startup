@@ -1,0 +1,24 @@
+question,must_include,answerable
+What is the maximum value of a COD order?,"50,000|fifty thousand",1
+Above what order value is verification needed before dispatch?,"15,000|fifteen thousand",1
+How many hours does the customer have to reply YES to the verification message?,24|twenty-four|twenty four,1
+What happens to a Hold order if the customer never replies?,72|seventy-two|seventy two,1
+What is the COD service charge?,150|one hundred fifty|one hundred and fifty,1
+How many working days can delivery to remote areas take?,8|eight,1
+Is shipping free on a PKR 4000 order?,free,1
+How many days do I have to return an item?,7|seven,1
+How many working days do refunds take after the returned item is inspected?,5|five,1
+Which mobile wallets can I pay with?,jazzcash,1
+What discount do prepaid orders get?,5%|five%,1
+How many refused COD orders in 90 days lead to an advance payment request?,3|three,1
+Within how many hours must I report a damaged item?,48|forty-eight|forty eight,1
+How long is the warranty on electronics?,6|six,1
+Order cancel kab tak free hai?,dispatch,1
+What is the status of order ORD-1002?,hold,1
+Is a PKR 60000 order allowed on COD?,"50,000|fifty thousand",1
+Send a WhatsApp verification message for order ORD-1002,verification,1
+Do you offer EMI or installment plans?,,0
+Do you deliver outside Pakistan?,,0
+Who is the CEO of the company?,,0
+What is the price of the blue cotton kurta?,,0
+Do you have a physical shop in Karachi?,,0

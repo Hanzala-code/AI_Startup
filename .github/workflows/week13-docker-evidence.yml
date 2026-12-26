@@ -1,0 +1,76 @@
+name: week13-docker-evidence
+# Produces the lab's Part 3 evidence on GitHub's machines (they have Docker):
+# image size, cold build time, container health, and the layer-caching experiment.
+# Runs on pushes to the week13-mlops branch that touch the Docker files, and on demand
+# (Actions tab -> week13-docker-evidence -> Run workflow, once the file is on main).
+on:
+  push:
+    branches: [week13-mlops]
+    paths:
+      - 'week13/Dockerfile'
+      - 'week13/requirements.txt'
+      - 'week13/app.py'
+      - '.github/workflows/week13-docker-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: week13
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 1. Cold build and image size
+        run: |
+          s=$(date +%s)
+          docker build -t helpdesk:1.0 . > /tmp/b1.log 2>&1 || { tail -40 /tmp/b1.log; exit 1; }
+          echo "COLD BUILD SECONDS: $(( $(date +%s) - s ))"
+          docker images helpdesk:1.0
+          docker run --rm helpdesk:1.0 id -u   # must NOT print 0 (non-root user)
+
+      - name: 2. Container becomes healthy
+        run: |
+          s=$(date +%s)
+          docker run -d --name helpdesk -p 8501:8501 -e LLM_API_KEY=dummy helpdesk:1.0
+          for i in $(seq 1 40); do
+            st=$(docker inspect --format '{{.State.Health.Status}}' helpdesk)
+            echo "health: $st"
+            if [ "$st" = healthy ]; then
+              echo "SECONDS UNTIL HEALTHY: $(( $(date +%s) - s ))"; exit 0
+            fi
+            sleep 5
+          done
+          docker logs helpdesk; exit 1
+
+      - name: 3. Layer caching, dependencies first (the real Dockerfile)
+        run: |
+          echo "# change 1" >> app.py
+          s=$(date +%s)
+          docker build -t helpdesk:1.0 . > /tmp/b2.log 2>&1 || { tail -40 /tmp/b2.log; exit 1; }
+          echo "REBUILD AFTER CODE CHANGE, REQUIREMENTS FIRST (SECONDS): $(( $(date +%s) - s ))"
+          grep -c "CACHED" /tmp/b2.log | sed 's/^/cached steps: /'
+
+      - name: 4. Layer caching, code first (the bad order)
+        run: |
+          python3 - <<'PY'
+          lines = open('Dockerfile').read().splitlines()
+          out, placed = [], False
+          for l in lines:
+              if l.strip() in ('COPY requirements.txt .', 'COPY . .'):
+                  continue
+              if l.startswith('RUN pip install') and not placed:
+                  out.append('COPY . .'); placed = True
+              out.append(l)
+          open('Dockerfile.nocache', 'w').write('\n'.join(out) + '\n')
+          PY
+          docker build -f Dockerfile.nocache -t helpdesk:nocache . > /tmp/b3.log 2>&1 || { tail -40 /tmp/b3.log; exit 1; }
+          echo "# change 2" >> app.py
+          s=$(date +%s)
+          docker build -f Dockerfile.nocache -t helpdesk:nocache . > /tmp/b4.log 2>&1 || { tail -40 /tmp/b4.log; exit 1; }
+          echo "REBUILD AFTER CODE CHANGE, CODE FIRST (SECONDS): $(( $(date +%s) - s ))"
+          s=$(date +%s)
+          docker build -t helpdesk:1.0 . > /tmp/b5.log 2>&1 || { tail -40 /tmp/b5.log; exit 1; }
+          echo "SAME CHANGE, REQUIREMENTS FIRST (SECONDS): $(( $(date +%s) - s ))"

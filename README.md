@@ -422,3 +422,204 @@ Cost and latency: [tokens per question], p50 [x] s, p95 [x] s, thumbs-up [x]% of
 4. People tend to say yes to be nice, and a hypothetical gives no evidence. Questions about the past, such as the last doubtful order and what it cost, are more reliable.
 5. The severity-4 issue first, because a blocker such as a crash or a wrong action must be fixed however few users hit it. The severity-2 issue with five users would score 10 against 4, but it is less serious.
 6. With `input()` the program waits in a terminal, which a web page cannot do. Returning a `pending_action` lets the page show Confirm and Cancel, and the action only runs after a click. This keeps the safety property we built in Week 11.
+
+# Week 13: MLOps (Reproducible, Tracked, Containerised, Tested, Monitored)
+
+**Project 3: AI Product MVP** | Introduction to Applied AI | Team: Shoaib ur Rehman, Raheel Ijaz, Muhammad Hanzala
+
+**What changed this week:** the Week 12 assistant (Streamlit app + agent + MCP server) now has a production-ready copy in [`week13/`](week13/); `week12/` is untouched. The copy has pinned dependencies, a frozen evaluation set that runs through MLflow, a quality gate that blocks worse answers, a Docker image, GitHub Actions, structured logs and a drift report. The product behaviour is the same as in Week 12, with these small changes: refusals start with a fixed sentence ("I could not find this in the documents."), the model client has a 30 s timeout, token use is counted, and retrieval in the container is BM25 only (see ADR 001).
+
+## Status
+| Part | State |
+|------|-------|
+| Pinned requirements (runtime and dev), `.env.example`, secrets kept out of Git | Done |
+| Tests | 18 passed on a laptop (17 fast tests with a scripted fake model, plus 1 live test that asks the real model an unanswerable question and checks that it refuses) |
+| Evaluation set (23 questions) and frozen baseline | Done: baseline 23 of 23 |
+| MLflow run comparison (one setting changed: the model) | Done |
+| Drift report | Done, on evaluation traffic (small sample, labelled below) |
+| Quality gate and CI on GitHub Actions | Green: install, tests, evaluation and quality gate passed on GitHub Actions (gate result in run #5: accuracy 0.9565, refusal accuracy 1.0). A deliberately broken branch (the frozen baseline removed) turns CI red; both runs are linked under Evidence links |
+| Docker image (non-root, health check) | Built and run on GitHub Actions (workflow `week13-docker-evidence`; no Docker on our laptops): runs as user id 1000 (not root), healthy after 35 s |
+
+## Evidence links
+| Evidence | Link |
+|----------|------|
+| Green CI run (clean install, tests, evaluation, quality gate, image build) | [week13-ci #5, pull request #1](https://github.com/Hanzala-code/AI_Startup/actions/runs/51965232943) |
+| Red CI run (`break-the-gate`: the baseline is removed, so the gate fails and the image job is skipped) | [run #4, pull request #2](https://github.com/Hanzala-code/AI_Startup/actions/runs/50648200031) |
+| Docker evidence run | [week13-docker-evidence #1](https://github.com/Hanzala-code/AI_Startup/actions/runs/50641357459) |
+
+## Run it
+Windows Command Prompt, inside the repository folder:
+```bash
+cd week13
+pip install -r requirements-dev.txt          # a virtual environment is recommended
+copy .env.example .env                       # then put your key in .env (never commit it)
+python -m pytest -q                          # fast tests; the live test runs when a key is set
+python scripts\run_eval.py --out evals\metrics.json --pause 2
+python scripts\check_regression.py evals\metrics.json evals\baseline.json
+mlflow ui --backend-store-uri sqlite:///mlflow.db     # http://localhost:5000
+docker build -t helpdesk:1.0 .               # needs Docker Desktop
+docker run -d -p 8501:8501 --env-file .env --name helpdesk helpdesk:1.0
+```
+Configuration: code and exact versions are in Git; non-secret settings (`LLM_MODEL`, `LLM_BASE_URL`, `LLM_TIMEOUT_S`, `USE_DENSE`) are in `.env` locally and in the workflow file in CI; **secrets** (`LLM_API_KEY`, `LLM_API_KEY_2`, `LLM_API_KEY_3`) live only in `.env` (git-ignored and excluded from the image by `.dockerignore`) and in GitHub repository secrets. The scripts also read `week13/.env` automatically; a variable already set in the window wins.
+
+## Week 13 files
+| Path (inside `week13/`) | What it is |
+|------|------------|
+| `app.py` | Streamlit page for support staff (Week 12, unchanged) |
+| `product.py` | `answer()` and `execute_action()`: the one door used by the app, the tests and the evaluation; writes one JSON log line per answer |
+| `agent.py` | Model loop (max 6 steps, 8 tool calls); timeouts, retries, key rotation, token counting |
+| `my_product_server.py` | MCP server, 4 tools: `search_documents`, `cod_order_check`, `get_order_status`, `send_verification_message` |
+| `data/documents/` | The policy documents the assistant may quote |
+| `evals/questions.csv`, `evals/baseline.json` | Frozen evaluation set (18 answerable, 5 that must be refused) and frozen baseline metrics |
+| `scripts/` | `run_eval.py` (evaluation + MLflow), `check_regression.py` (quality gate), `drift_report.py` |
+| `monitoring/` | `logs.py` (JSON logs without personal data), `drift.py` (PSI and KS), `textnorm.py` (scoring ignores formatting) |
+| `tests/` | Fast tests plus one live test |
+| `Dockerfile`, `.dockerignore`, `healthcheck.py` | The container |
+| `docs/adr/`, `docs/standup_notes.md`, `docs/mlflow_compare.png` | Decision records, standup notes, MLflow comparison screenshot |
+| `notebooks/week13_mlops_kaggle.ipynb` | Optional Kaggle version of the evaluation, MLflow, gate and drift steps |
+| `../.github/workflows/` | `week13-ci.yml` (tests, evaluation, gate, image build) and `week13-docker-evidence.yml` |
+
+## Part 1: Reproducibility
+- Runtime dependencies (`requirements.txt`) and development/CI dependencies (`requirements-dev.txt`) are pinned to exact versions. Libraries most likely to break a rebuild: `mcp` (the server and client classes changed between versions; we pin `2.2.0`) and the `openai` SDK (timeouts and retries are client arguments).
+- The development packages (pytest, MLflow, SciPy, pandas) are not installed in the production image; the image holds only what the app needs. Dense embeddings (PyTorch) are left out on purpose (ADR 001).
+- Clean-environment install: the CI job installs `requirements-dev.txt` from nothing on a fresh GitHub machine (Python 3.12) and runs all tests (green CI run under Evidence links). We develop locally on Python 3.13.
+
+## Part 2: Tracking (MLflow)
+**Frozen baseline** (`evals/baseline.json`, `openai/gpt-oss-120b`, BM25, 23 questions):
+```json
+{
+  "n": 23,
+  "accuracy": 1.0,
+  "answerable_accuracy": 1.0,
+  "refusal_accuracy": 1.0,
+  "latency_p95_s": 9.511,
+  "tokens_in_mean": 2234.1,
+  "tokens_out_mean": 181.5,
+  "errors": 0,
+  "commit": "74d5858"
+}
+```
+**One setting changed: the model** (`gpt-oss-120b` baseline against `gpt-oss-20b`). The prompt (`prompt_sha` 9c937a63, version `agent-v2-fixed-refusal`), retrieval (BM25) and the 23 questions were identical.
+
+| Run | accuracy | answerable | refusal | latency p95 (s) | tokens in (mean) | tokens out (mean) | errors |
+|-----|----------|------------|---------|-----------------|------------------|-------------------|--------|
+| baseline-120b | 1.000 (23/23) | 1.000 | 1.0 | 9.511 | 2234.1 | 181.5 | 0 |
+| changed-20b | 0.957 (22/23) | 0.944 | 1.0 | 9.497 | 2432.2 | 226.5 | 0 |
+
+![MLflow comparison: only the model differs; accuracy, latency and token metrics side by side](week13/docs/mlflow_compare.png)
+
+**Which is better?** We cannot say. The gap is one question, and with 23 questions the 95% Wilson intervals (0.86 to 1.00 for 120b, 0.79 to 0.99 for 20b) overlap almost completely. Both models refused all 5 unanswerable questions, and p95 latency is the same within 0.02 s. The smaller model used about 9% more input tokens and 25% more output tokens per question, so it is not automatically cheaper. The single 20b miss was a scoring artefact: the answer was correct (it cited `order_changes.pdf`, page 2) but wrote "Three" where our check expected "3"; the scorer now accepts alternative wordings. We keep `gpt-oss-120b` as the baseline.
+
+**How the evaluation got to a trustworthy baseline** (kept here because the mistakes taught us the guards):
+| Step | Result | What we learned and changed |
+|------|--------|------------------------------|
+| First run | 0 of 23, 23 errors | The model key was not set in that window, so every question crashed. A baseline of zeros would let the gate pass anything. Now the script stops at once with "no LLM_API_KEY found", a run with crashed questions exits with code 2 and is not logged to MLflow, and the gate refuses a baseline that has errors. |
+| Second run | 21 of 23 (0.913), p95 15.7 s | Two answers did not contain the expected text in the expected format (prepaid discount, PKR 60,000 COD question), so scoring now ignores spaces, thousands separators and "percent" versus "%". Most questions took 13 to 15 s from the sixth question on, which looks like free-tier rate-limit retries; more keys spread the tokens. |
+| Final baseline | 23 of 23, p95 9.51 s, 0 errors | Frozen in its own commit. The 9.51 s still includes waiting that we cannot separate from model time. |
+
+## Part 3: Container
+- `Dockerfile`: small official base (`python:3.12-slim`); `requirements.txt` is copied and installed **before** the code, so the slow dependency layer stays cached when only `app.py` changes; the app runs as a **non-root** user (`appuser`); `HEALTHCHECK` calls `healthcheck.py` (Streamlit's `/_stcore/health`, 4 s timeout, every 30 s, 3 retries).
+- `.dockerignore` keeps `.git`, `.env`, `*.db`, notebooks, tests, docs, logs and `feedback_log.csv` out of the image, so no key can end up in an image layer.
+- **Evidence** (built and run on GitHub Actions, workflow `week13-docker-evidence`, because Docker was not available on our laptops; link under Evidence links):
+
+  | Measurement | Result |
+  |-------------|--------|
+  | Cold build (no cache) | 44 s |
+  | User id inside the container (`id -u`) | 1000, so the app does not run as root |
+  | Time until the health check reports `healthy` | 35 s |
+  | Rebuild after changing only `app.py`, requirements first (first change) | 1 s, with 3 cached steps |
+  | Same kind of change, `COPY . .` first (the bad order) | **39 s** |
+  | Same change, requirements first | **3 s** |
+  | Image size (`docker images`) | 874 MB on disk (196 MB compressed content size) |
+
+  Putting the dependency install before the code made the rebuild about 13 times faster (3 s against 39 s for the same change).
+- Why the order matters: Docker caches each layer and reuses it while its inputs are unchanged. With `requirements.txt` first, a code change only invalidates the layers after `COPY . .`. With the code first, every code change invalidates the install layer and all dependencies are downloaded again.
+
+## Part 4: CI and the quality gate
+- Workflow `.github/workflows/week13-ci.yml` runs on pushes and pull requests that touch `week13/` (documentation and notebook changes are skipped): install, fast tests, the full evaluation, the quality gate, then a Docker image build. The evaluation uses the repository secrets and a 2 s pause between questions.
+- **Gate tolerances** (ADR 002), against `evals/baseline.json`:
+  - `accuracy` may fall by at most 0.05, which is one question of 23 (22 of 23 passes, 21 of 23 fails).
+  - `refusal_accuracy` may not fall at all (0.0): inventing a policy is the worst failure for a support tool.
+  - `latency_p95_s` may grow by at most 50% plus 0.5 s: with our baseline the limit is 9.511 x 1.5 + 0.5 = **14.77 s**.
+  - A run with crashed questions fails the gate.
+- Proof that the gate works: the gate script returns exit code 0 for equal metrics and 1 for broken refusals, too much slowness, two wrong answers or crashed questions (covered by fast tests). On GitHub, the gate passed on the real code: accuracy 1.0 and refusal accuracy 1.0 in an earlier green run, and `Quality gate passed: accuracy 0.9565, refusal_accuracy 1.0` in run #5 (linked under Evidence links), where one of the 23 questions was answered differently from the baseline run. That is exactly the case the tolerance of one question is for; the refusals stayed perfect. To show that CI also blocks a bad change, the branch `break-the-gate` (pull request #2) reverts the baseline commit, which deletes `evals/baseline.json` and nothing else; the `test-and-gate` job then fails with exit code 1 and the `image` job is skipped (red runs #3 and #4; run #4 is linked under Evidence links). That run shows that nothing can merge without a frozen baseline; the gate's reaction to a real drop in quality (for example refusal accuracy falling to zero) is covered by the fast tests of `check_regression.py`, not by a live red run.
+- **Cost of the gate:** one evaluation is 23 questions x (2234.1 + 181.5 mean tokens) = about **55,559 tokens**; the same run with `gpt-oss-20b` is about 61,150. At 10 CI runs a week (an assumption; the real number depends on pushes) that is about 555,590 tokens a week on the free tier, so we use up to three API keys and a pause between questions.
+
+## Part 5: Logs and drift
+- **Logs:** one JSON line per answer with `ts`, `event`, `request_id`, `question_len`, `latency_ms`, `sources`, `refused`, `pending_action`, `steps`, `tokens_in`, `tokens_out`. The question text, names and phone numbers are never logged; a test checks that a phone number typed in a question does not appear. Errors log only the error type.
+- **Drift report** (`scripts/drift_report.py`), reference = the `gpt-oss-120b` evaluation run, current = the `gpt-oss-20b` run, 23 `answer` events each (**evaluation traffic, not live users**):
+
+| feature | PSI | KS statistic | KS p | level |
+|---------|-----|--------------|------|-------|
+| question_length_chars | 0.000 | 0.000 | 1.0000 | stable |
+| latency_ms | 1.675 | 0.130 | 0.9924 | ALERT |
+| tokens_in | 5.799 | 0.783 | 0.0000 | ALERT |
+| tokens_out | 1.269 | 0.261 | 0.4218 | ALERT |
+
+  Refusal rate: 0.217 to 0.217 (5 of 23 in both runs).
+- **Reading it:** the inputs did not drift. Both runs used the same questions, so question length is identical (PSI 0.000). The shift is in the outputs and comes from the model change, not from users. `tokens_in` moved for real (KS p below 0.0001): the smaller model sends more input tokens per answer. The `latency_ms` and `tokens_out` ALERTs are not supported by the KS test (p = 0.99 and 0.42); with only 23 samples each, ten PSI bins hold about two values apiece, so PSI is unstable and these two alerts are most likely noise. The refusal rate is unchanged, which matches the refusal accuracy of 1.0.
+- **What we do next:** for real drift we need at least 30 live `answer` events in each of two periods (for example, this week against next week) from the app's logs: `python scripts\drift_report.py --logs logs\usage.txt --split YYYY-MM-DD`. New kinds of questions that appear (for example longer Roman Urdu questions) get added to `evals/questions.csv` and the baseline is regenerated in its own commit.
+
+## Architecture and failure handling
+```mermaid
+flowchart LR
+  U["Support staff (browser)"] -->|"HTTP + websocket :8501"| APP["app.py (Streamlit)"]
+  APP -->|"function call, 120 s limit per answer"| PROD["product.py answer() / execute_action()"]
+  PROD --> AG["agent.py (max 6 steps, 8 tool calls)"]
+  PROD -->|"JSON lines on stdout"| LOGS["docker logs, drift_report.py"]
+  APP -->|"masked rows"| FB[("feedback_log.csv in container")]
+  AG -->|"stdio (MCP), start 600 s"| MCP["my_product_server.py (MCP server process)"]
+  MCP --> DOCS[("data/documents + BM25 index in RAM")]
+  AG -->|"HTTPS, 30 s timeout"| LLM["Groq API: gpt-oss-120b"]
+  HC["healthcheck.py (Docker)"] -->|"HTTP /_stcore/health, 4 s"| APP
+  GH["GitHub Actions"] -->|"pytest, run_eval.py, gate"| PROD
+```
+| Call | Timeout | Retry | Fallback / what the user sees |
+|------|---------|-------|-------------------------------|
+| Browser to Streamlit | Streamlit defaults | The page can be reloaded | Docker marks the container unhealthy if `/_stcore/health` stops answering |
+| `app.py` to `product.answer()` | 120 s for the whole answer; 5 model tries of 30 s could exceed it, then the user gets the error | None | A friendly message, never a stack trace; only the error type is logged |
+| `agent.py` to the model API | 30 s (`LLM_TIMEOUT_S`) | Up to 5 tries, exponential backoff with jitter (max 20 s) on 429, 500, 502, 503, timeouts and connection errors; SDK retries are off so they do not stack | The next try uses the **next API key** (`LLM_API_KEY`, `_2`, `_3`); after the last try the error reaches the app. No second provider yet |
+| `agent.py` to the MCP server | Inside the 120 s limit of the whole answer; 600 s for the first start | None | Tool errors go back to the model as text; the step limit stops loops |
+| Side effect (`send_verification_message`) | n/a | n/a | Never runs inside `answer()`: it is *proposed*, and only `execute_action()` after the human clicks Confirm runs it |
+| Container health check | 4 s per check, 5 s Docker limit, 3 retries | Every 30 s | Status `unhealthy`; an orchestrator or a person can restart it |
+| CI evaluation | 2 s pause between questions | Same retries as above | `errors` in the metrics; a crash counts as a failed question, so the gate goes red |
+
+## Decisions (ADRs)
+- [ADR 001: BM25-only retrieval in the container](week13/docs/adr/001-bm25-retrieval-in-the-container.md): the image stays small; on our Week 10 set BM25 and hybrid both had recall@4 of 0.970.
+- [ADR 002: full evaluation on every code push; gate tolerances](week13/docs/adr/002-evaluation-frequency-and-gate-tolerances.md).
+
+## Limits and honest notes
+- The model is not perfectly repeatable even at temperature 0: the same code scored 23 of 23 in some runs and 22 of 23 in CI run #5, and both passed the gate because of the tolerance of one question.
+- 23 evaluation questions: one question is worth 4.3 points, so the gate catches large regressions, not small ones, and the 120b-against-20b gap is within noise.
+- Free-tier rate limits make latency noisy; a gate that fails on latency alone with unchanged accuracy should be re-run once before anyone suspects the code.
+- The drift report above compares two evaluation runs, not live users; the WhatsApp message in this prototype is still simulated.
+- Docker was not available on our laptops, so image evidence comes from GitHub Actions; the dense-retrieval option (`USE_DENSE=1`) is untested in the container.
+- Standup notes: [`week13/docs/standup_notes.md`](week13/docs/standup_notes.md).
+
+## Team roles, Week 13
+| Member | Role | Week 13 responsibilities |
+|--------|------|--------------------------|
+| Shoaib ur Rehman | Engineering, evaluation and analysis | Prepared the `week13/` code and the two workflows; built the evaluation harness and baseline, the MLflow comparison and the drift report; ran everything on his laptop and collected the GitHub Actions evidence (done, see Parts 2 to 5) |
+| Raheel Ijaz | Delivery to the repository, CI proof and knowledge base | Pushed the Week 13 commits (`a831d44`, `e620028`) to the branch `week13-mlops` and opened pull request #1; created the branch `break-the-gate` and pull request #2 that produced the red CI run (done, visible in the GitHub history). Owns `data/documents/` and `evals/questions.csv`: checks every expected answer against the documents and extends the set with Urdu and Roman Urdu questions (the baseline is regenerated in its own commit whenever the set changes) |
+| Muhammad Hanzala | Repository, CI and monitoring | Holds the repository and the CI secrets, reviews and merges pull request #1 after the green run (and closes #2 without merging), collects live app logs (30 or more answers per period) for the next drift report, and reviews the gate tolerances in ADR 002 |
+
+## Non-code work, Week 13 (so it can be credited)
+- Shoaib ur Rehman: prepared the `week13/` folder and the two GitHub Actions workflows; ran the tests, the evaluation, the MLflow comparison and the drift report on his laptop; found and fixed the evaluation problems (missing API key, answer-format scoring, rate-limit latency); collected the GitHub Actions evidence (quality gate, Docker build, health check, layer-caching times); assembled this README section.
+- Raheel Ijaz: shared the team documents dataset that is the knowledge base (`week13/data/documents/`); pushed the Week 13 commits to `week13-mlops`, opened pull request #1, and ran the `break-the-gate` check (branch, pull request #2 and the red CI run).
+- Muhammad Hanzala: hosts the team repository (`Hanzala-code/AI_Startup`) that runs the Week 13 CI workflows and holds the repository secrets they use.
+
+## Check Your Understanding (Week 13)
+
+### Shoaib
+<br><br><br><br><br><br>
+
+### Raheel Ijaz
+1. Why do we copy requirements.txt into the image before copying the rest of the code? Docker builds an image in layers and caches each layer while its inputs stay the same. The list of libraries changes rarely, but our code changes many times a day. If requirements.txt is copied first and pip install runs right after, that slow layer stays cached when we edit app.py; only the later layers are rebuilt. If we copied the whole project first, every small code edit would invalidate the install layer and all libraries would be downloaded again. We measure this on GitHub Actions: rebuild time with requirements first against code first.
+2. Why must an API key never be baked into a Docker image? An image is a stack of permanent layers that gets stored, shared and pulled onto other machines. Anyone with the image can unpack it or run docker history and read what is inside, and deleting the file in a later layer does not remove it from the earlier one. The key must be passed when the container starts (--env-file locally, repository secrets in CI), so the image holds no secret. If a key was ever committed or baked in, revoke it and create a new one.
+3. ADR 001 ships BM25-only retrieval in the container, although Weeks 10 to 12 used hybrid search. What evidence supports that, and what is the risk? Our Week 10 measurement on 33 answerable questions gave recall@4 of 0.970 for BM25 and 0.970 for hybrid (dense alone 0.939), and MRR of 0.955 for BM25 against 0.932 for hybrid, so BM25 was at least as good on our documents. Dense retrieval needs PyTorch, which would make the image around 2 GB, slow every CI build and download a model at start. The risk is questions that share no words with the document, for example a paraphrased or Roman Urdu question. We watch answerable_accuracy in MLflow, and if it falls or the collection grows, we switch on USE_DENSE=1 and accept the larger image.
+4. The Dockerfile runs the app as appuser and defines a HEALTHCHECK. What does each protect against, and what does an unhealthy status actually do? Running as a non-root user limits the damage if the app is compromised: a process that is not root cannot change system files in the container. The evidence step prints the user id, which must be a non-zero number such as 1000. The health check runs healthcheck.py every 30 s against Streamlit's /_stcore/health with a 4 s timeout and marks the container unhealthy after 3 failures. By itself Docker only reports the status; something else (an orchestrator or a person) has to restart the container.
+5. Where does each kind of configuration live in our project, and how do we recover from a leaked key? Exact library versions: requirements.txt (runtime) and requirements-dev.txt (tests, MLflow), both in Git. Safe settings such as LLM_MODEL, LLM_TIMEOUT_S and USE_DENSE: .env.example (names and defaults, committed) and the workflow file. Secrets (LLM_API_KEY, _2, _3): only a local .env and GitHub repository secrets; .env is in both .gitignore and .dockerignore. If a key leaks, revoke it at the provider immediately, create a new one and replace the secret; removing the line from Git is not enough, because the history keeps it.
+6. In MLflow, what is the difference between a parameter, a metric and an artifact in our runs, and why do we log prompt_sha and retrieval? Parameters describe the setup and do not change during a run: model, prompt_version, prompt_sha, retrieval, n_questions. Metrics are the measured results: accuracy, refusal_accuracy, latency_p95_s, tokens_in_mean, errors. The artifact is the per-question results file. We log prompt_sha and retrieval so a comparison can prove that only one setting changed; in our comparison only model differed (the table with "Show diff only" shows a single parameter row). If two runs had identical parameters but different metrics, the difference would come from model randomness or provider behaviour, not from our code.
+
+### Hanzala
+<br><br><br><br><br><br>

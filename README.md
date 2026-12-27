@@ -622,7 +622,7 @@ flowchart LR
 6. **In MLflow, what is the difference between a parameter, a metric and an artifact in our runs, and why do we log prompt_sha and retrieval?** Parameters describe the setup and do not change during a run: *model*, *prompt_version*, *prompt_sha*, *retrieval*, *n_questions*. Metrics are the measured results: *accuracy*, *refusal_accuracy*, *latency_p95_s*, *tokens_in_mean*, *errors*. The artifact is the per-question results file. We log prompt_sha and *retrieval* so a comparison can prove that only one setting changed; in our comparison only *model* differed (the table with "Show diff only" shows a single parameter row). If two runs had identical parameters but different metrics, the difference would come from model randomness or provider behaviour, not from our code.
 
 ### Hanzala
-Week 13 Check Your Understanding:
+
 1. **Our app depends on three services with availability 99.9%, 99% and 99.9%. What is the availability of the whole chain?** All three must work at the same time, so the availabilities multiply: 0.999 x 0.99 x 0.999 = 0.98802, about 98.8%. That is lower than every single part. Over 30 days it means roughly 517 minutes (8.6 hours) of downtime, against 43.2 minutes at 99.9%. The 99% part is the one to improve first.
 
 2. **A feature had a population split of [0.5, 0.5] last month and [0.3, 0.7] this month. What is the PSI and what does it mean?** PSI = sum of (current - reference) x ln(current / reference) = (0.3 - 0.5) x ln(0.6) + (0.7 - 0.5) x ln(1.4) = 0.1022 + 0.0673 = 0.169. The usual bands are below 0.1 stable, 0.1 to 0.25 watch, above 0.25 alert, so this is "watch": the population has moved noticeably but not alarmingly. I would look at which group grew and add examples of it to the evaluation set.

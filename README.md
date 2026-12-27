@@ -610,8 +610,19 @@ flowchart LR
 
 ## Check Your Understanding (Week 13)
 
-### Shoaib
-<br><br><br><br><br><br>
+### Shoaib ur Rehman
+
+1. Our service must be available 99.9% of the time over 30 days. How many minutes of failure does that allow? A 30-day month has 30 x 24 x 60 = 43,200 minutes. The allowed failure is 0.1% of that: 43,200 x 0.001 = 43.2 minutes (about 43 minutes 12 seconds). One longer outage, for example a bad deploy that takes the app down for an hour, uses up the whole month's budget.
+
+2. A canary release was expected to show 16 errors but showed 20. Do we roll back? Not yet. Error counts behave roughly like a Poisson count, whose standard deviation is about the square root of 16 = 4. So 20 is only 1 standard deviation above the expected 16. The chance of seeing 20 or more by luck alone is about 19%, nearly one canary in five. Keep the canary running and decide with more traffic. A clear stop line would be 24 or more errors, which happens by chance only about 4% of the time.
+
+3. Our very first evaluation run printed accuracy 0.0 and errors 23, and we nearly froze it as the baseline. What had happened, why would that baseline have been dangerous, and what did we add? The model API key was not set in that Command Prompt window. The first question took 4 to 6 seconds because the document server started, and then every question crashed in about a millisecond with a RuntimeError. A baseline of all zeros is dangerous because the gate only fails when a metric falls below the baseline: nothing can fall below zero, so every future change would pass. We added three guards: the script stops at once with "no LLM_API_KEY found"; a run with any crashed question exits with code 2, is not logged to MLflow and prints "do not copy to baseline"; and the gate itself refuses a baseline whose errors is above zero.
+
+4. Our baseline p95 latency is 9.511 s. What is the largest p95 the gate accepts, and what would you do if CI fails only on latency? The rule is 50% growth plus 0.5 s: 9.511 x 1.5 + 0.5 = 14.77 s. A p95 of 15.0 s would fail the gate. On the free tier, latency often rises because the code waits and retries after rate-limit errors (429), not because the code got slower. If accuracy and refusals are unchanged and errors is 0, I would re-run the job once and check whether extra API keys are configured. I would not loosen the tolerance just to turn the build green. If it keeps failing, I would compare the latency of several runs before deciding.
+
+5. One evaluation of 120b uses an average of 2,234.1 input and 181.5 output tokens per question. How many tokens is a whole run, and is the 20b model cheaper? 23 x (2,234.1 + 181.5) = 23 x 2,415.6 = about 55,559 tokens per run. At 10 CI runs a week that is about 555,590 tokens. The 20b run used 2,432.2 in and 226.5 out, so 23 x 2,658.7 = about 61,150 tokens: roughly 10% more in total (9% more input, 25% more output). A smaller model is only cheaper if its price per token is low enough to beat that 10% extra, so we would need the price list before claiming a saving.
+
+6. 120b scored 23/23 and 20b scored 22/23. Can we say 120b is better? No. One question is worth 1/23 = 4.3 accuracy points. The 95% Wilson intervals are about 0.86 to 1.00 for 23/23 and 0.79 to 0.99 for 22/23, and they overlap almost completely. The one miss was also a scoring artefact: the answer said "Three" where our check expected "3". To tell two models apart we would need many more questions and a scorer that accepts alternative wordings.
 
 ### Raheel Ijaz
 1. **Why do we copy requirements.txt into the image before copying the rest of the code?** Docker builds an image in layers and caches each layer while its inputs stay the same. The list of libraries changes rarely, but our code changes many times a day. If *requirements.txt* is copied first and *pip install* runs right after, that slow layer stays cached when we edit *app.py*; only the later layers are rebuilt. If we copied the whole project first, every small code edit would invalidate the install layer and all libraries would be downloaded again. We measure this on GitHub Actions: rebuild time with requirements first against code first.
